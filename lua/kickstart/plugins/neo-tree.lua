@@ -7,14 +7,32 @@ vim.pack.add {
   'https://github.com/MunifTanjim/nui.nvim',
 }
 
-vim.keymap.set('n', '\\', '<Cmd>Neotree reveal<CR>', { desc = 'NeoTree reveal', silent = true })
+vim.keymap.set('n', '<leader>e', '<Cmd>Neotree reveal<CR>', { desc = 'NeoTree reveal', silent = true })
 
 require('neo-tree').setup {
   filesystem = {
+    follow_current_file = { enabled = true },
+    filtered_items = {
+      visible = true,
+      hide_dotfiles = false,
+      hide_gitignored = true,
+    },
     window = {
-      mappings = {
-        ['\\'] = 'close_window',
+      position = 'float',
+      popup = {
+        size = { height = '80%', width = '60%' },
       },
+      mappings = {
+        ['<leader>e'] = 'close_window',
+      },
+    },
+  },
+  event_handlers = {
+    {
+      event = 'file_opened',
+      handler = function()
+        require('neo-tree.command').execute { action = 'close' }
+      end,
     },
   },
 }

@@ -49,15 +49,15 @@ vim.api.nvim_create_autocmd('LspAttach', {
 
     -- Rename the variable under your cursor.
     --  Most Language Servers support renaming across files, etc.
-    map('grn', vim.lsp.buf.rename, '[R]e[n]ame')
+    map('<leader>rn', vim.lsp.buf.rename, '[R]e[n]ame')
 
     -- Execute a code action, usually your cursor needs to be on top of an error
     -- or a suggestion from your LSP for this to activate.
-    map('gra', vim.lsp.buf.code_action, '[G]oto Code [A]ction', { 'n', 'x' })
+    map('<leader>ca', vim.lsp.buf.code_action, '[C]ode [A]ction', { 'n', 'x' })
 
     -- WARN: This is not Goto Definition, this is Goto Declaration.
     --  For example, in C this would take you to the header.
-    map('grD', vim.lsp.buf.declaration, '[G]oto [D]eclaration')
+    map('gD', vim.lsp.buf.declaration, '[G]oto [D]eclaration')
 
     -- The following two autocommands are used to highlight references of the
     -- word under your cursor when your cursor rests there for a little while.
@@ -112,7 +112,9 @@ local servers = {
   --    https://github.com/pmizio/typescript-tools.nvim
   --
   -- But for many setups, the LSP (`ts_ls`) will work just fine
-  -- ts_ls = {},
+  ts_ls = {},
+
+  dartls = {}, -- Used for Flutter/Dart projects
 
   stylua = {}, -- Used to format Lua code
 
@@ -173,7 +175,10 @@ require('mason-lspconfig').setup {
 --    :Mason
 --
 -- You can press `g?` for help in this menu.
+-- dartls comes bundled with the Dart/Flutter SDK (via `dart language-server`),
+-- so it cannot be installed by Mason. Filter it out of ensure_installed.
 local ensure_installed = vim.tbl_keys(servers or {})
+ensure_installed = vim.tbl_filter(function(name) return name ~= 'dartls' end, ensure_installed)
 vim.list_extend(ensure_installed, {
   -- You can add other tools here that you want Mason to install
 })
@@ -184,5 +189,12 @@ for name, server in pairs(servers) do
   vim.lsp.config(name, server)
   vim.lsp.enable(name)
 end
+
+-- Remove Neovim's built-in global `gr*` LSP keymaps (see :help lsp-defaults)
+-- since we use the standard gd/gD/gI/gy/<leader> convention instead.
+for _, lhs in ipairs { 'gra', 'grn', 'gri', 'grt', 'grx' } do
+  pcall(vim.keymap.del, 'n', lhs)
+end
+pcall(vim.keymap.del, 'x', 'gra')
 
 -- vim: ts=2 sts=2 sw=2 et
