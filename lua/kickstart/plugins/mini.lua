@@ -11,6 +11,9 @@ if vim.g.have_nerd_font then
   MiniIcons.mock_nvim_web_devicons()
 end
 
+-- Automatically insert matching pairs
+require('mini.pairs').setup {}
+
 -- Better Around/Inside textobjects
 --
 -- Examples:
